@@ -29,6 +29,12 @@ const userSchema = new mongoose.Schema({
         trim: true,
         minLength: 6,
     },
+    role:{
+        type: String,
+        enum: ['user', 'admin'],
+        default: 'user',
+    },
+
     hobbies:{
         type: [String],
         default: [],
@@ -39,18 +45,20 @@ const userSchema = new mongoose.Schema({
         type: String,
         default:"",
     },
-    requests: [
-        {
-            type: Schema.Types.ObjectId,
-            ref: 'Request',
-        },
-    ],
+   
     starredBooks: [
         {
             type: Schema.Types.ObjectId,
             ref: 'Book',
         },
     ],
+    feedback :[
+        {
+            type : Schema.Types.ObjectId,
+            ref: 'feedback',
+        },
+    ],
+    
 },
 {timestamps: true}
 );

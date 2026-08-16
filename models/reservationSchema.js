@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const reservationSchema = new mongoose.Schema({
-    userID:{
+    user_id:{
         type: Schema.Types.ObjectId,
         ref: 'User',
         required: true,
@@ -25,13 +25,21 @@ const reservationSchema = new mongoose.Schema({
     },
     status:{
         type: String,
-        enum:["pending", "approved", "rejected"],
+        enum:["pending", "approved", "declined"],
         default: "pending",
     },
-    reservationDate:{
-        type: Date,
-        default: Date.now,
-    },
+    pickupdate:{
+    type: Date,
+    default:"",
+    required:true,
+   },
+   duedate:{
+    type: Date,
+    default:"",
+    requierd : true,
+   },
+
+
 },
 {timestamps: true}
 );

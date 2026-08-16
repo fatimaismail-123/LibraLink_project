@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
-const bycrypt = require('bcryptjs');
+const bycrypt = require('bcrypt');
 const { trim } = require('validator');
 
 const bookSchema = new mongoose.Schema({
@@ -10,7 +10,7 @@ const bookSchema = new mongoose.Schema({
         requierd:true,
     }],
 
-    name:{
+    title:{
         type:String,
         requierd:true,
         trim:true,

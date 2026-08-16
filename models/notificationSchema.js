@@ -13,7 +13,7 @@ const notificationSchema = new mongoose.Schema({
         required: [true, 'Recipient ID is required'],
         refPath: 'recipientType',
     },
-    recipent_type:{
+    recipentType:{
         type: String,
         required: [true, 'Recipient type is required'],
         enum: ['user', 'library'],
@@ -24,7 +24,7 @@ const notificationSchema = new mongoose.Schema({
         enum: ["reservation_made",
         "reservation_accepted",
         "book_pickup_reminder",
-        "due_date_reminder",
+        "duedate_reminder",
         "workshop_reminder",
     ],
     },
@@ -40,10 +40,7 @@ const notificationSchema = new mongoose.Schema({
         type: Schema.Types.ObjectId,
         refPath: 'itemtype',
     },
-    related_reservationID: {
-        type: Schema.Types.ObjectId,
-        ref: 'Reservation',
-    },
+    
     isRead: {
         type: Boolean,
         default: false,

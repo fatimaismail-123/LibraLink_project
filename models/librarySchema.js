@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 const bycrypt = require('bcrypt');
-const bcrypt = require('bcrypt');
 
 const librarySchema = new mongoose.Schema({
     name:{
