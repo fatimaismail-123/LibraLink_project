@@ -1,5 +1,4 @@
-const workshop = require('../models/workshopSchema');
-const libray = require ('../models/librarySchema');
+const Workshop = require('../models/workshopSchema');
 
 exports.createWorkshop = async (req, res) => {
     try {
@@ -25,29 +24,12 @@ exports.createWorkshop = async (req, res) => {
                     "Please provide all required fields."
             });
         }
-        let libraryId;
-        if (req.library) {
-            libraryId = req.library._id;
-        }
-        else if (
-            req.user &&
-            req.user.role === "librarian"
-        ) {
-            libraryId = req.user.library;
-        }
+        if (!req.library) {
+           return res.status(403).json({
+            message:"library not found"
+           });
+        };
 
-        else {
-            return res.status(403).json({
-                message:
-                    "You cannot create workshops."
-            });
-        }
-          if (!libraryId) {
-            return res.status(400).json({
-                message:
-                    "No library is associated with this account."
-            });
-        }
         const workshop = await Workshop.create({
             name,
             description,
@@ -57,7 +39,7 @@ exports.createWorkshop = async (req, res) => {
             capacity,
             tags,
             price,
-            library: libraryId
+            libraryId:req.library._id
         });
 
         res.status(201).json({

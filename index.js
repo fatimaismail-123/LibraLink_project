@@ -8,8 +8,8 @@ DB();
 app.use(express.json());
 
 app.use("/api/users", require("./routers/userRouter"));
-app.use("/api/library", require("./routers/libraryRouter"));
-app.use("/api/book", require("./routers/bookRouter"));
+app.use("/api/Library", require("./routers/libraryRouter"));
+app.use("/api/books", require("./routers/bookRouter"));
 app.use("/api/workshop" , require("./routers/workshopRouter"));
 app.use("/api/reservation" ,require("./routers/reservationRouter"));
 app.use ("/api/feedback", require("./routers/feedbackRouter"));

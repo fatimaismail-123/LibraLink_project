@@ -24,15 +24,15 @@ exports.createFeedback = async (req,res) => {
     }
     const existing = await Feedback.findOne({
       userId: req.user.id,
-      ...(book_id ? { book_id } : { workshop_id }),
+      ...(bookId ? { bookId } : { workshopId }),
     });
-    if (existing) {
+    if (existingFeedback) {
       return res.status(409).json({ message: "You already left feedback for this item" });
     }
     const feedback = await Feedback.create({
       userId: req.user.id,
-      bookId: book_id || undefined,
-      workshopId: workshop_id || undefined,
+      bookId: bookId || undefined,
+      workshopId: workshopId || undefined,
       rating,
       comment,
     });

@@ -1,0 +1,101 @@
+
+
+name: Backend CI/CD
+
+on:
+ push:
+    branches:[main]
+    pathes:
+     -"libralink_project/**"
+     -"/github/workflows/backend.yml"
+  pull_request:
+     branches:[main]
+     pathes:
+       -"libralink_project/**"
+       -"/github/workflows/backend.yml"
+concurrency:
+  group: backend-${{github.ref}}
+  cancel-in-progress: true 
+
+  defaults:
+  run:
+  working-directory: libralink_project
+
+
+#Jobs
+jobs:
+build-test:
+name: build & test 
+runs-on: ubuntu-latest
+
+services:
+   mongo:
+   image: mongo:7
+     ports:
+        -27017:27017
+    options:>-
+       --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+       --health-intrval 10s
+       --health-timeout 5s
+       --health-retries 5
+env: 
+   PORT: 3001
+   MONGODB_URL: mongodb://localhost:27017/ai-agent-libralink
+steps:
+   -name: checkout code 
+    uses: actions/checkout@v4
+
+   -name: Install Node JS
+    uses: actions/setup-node@v4
+    with:
+       node-version:20
+       cache: npm 
+       cache-dependency-graph:libralink_project/package-lock.json
+
+  -name: Install Backend Dependecies
+      run: npm Ci    
+   
+  -name: Run Syntax Check
+      run: node --check src/index.js
+
+  -name: Upload Server Artifacts
+    uses: actions/upload-artifacts@v4
+    with: 
+      name: server-app
+      path:
+        libralink_project
+        !libralink_project/node_modules
+
+
+deploy:
+  name: Deploy to Azure App Service
+  needs: build-test
+  if: github.event_name =='push'&& githu.ref == 'refs/heads/main'
+  runs-on: ubuntu-latest
+  environment: production
+
+  steps:
+   -name: checkout code 
+    uses: actions/checkout@v4
+
+   -name: Install Node JS
+    uses: actions/setup-node@v4
+    with:
+       node-version:20
+       cache: npm 
+       cache-dependency-graph: libralink_project/package-lock.json
+
+  -name: Install Backend Dependecies
+      run: npm Ci --omit=dev
+
+  -name: Deploy to Azure web App
+    uses: azure/webapps-deploy@v3
+    with: 
+     app-name: ${{vars.AZURE_BACKEND_WEB_APP}}
+     package: libralink_project
+     publish-profile: ${{secrets.AZURE_BACKEND_WEB_APP_PUBLISH_PROFILE}}
+
+
+
+
+

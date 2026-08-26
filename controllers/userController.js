@@ -1,4 +1,4 @@
-const user = require('../models/userSchema');
+const User = require('../models/userSchema');
 const validator = require('validator');
 const jwt = require('jsonwebtoken');
 const {promisify} = require('util');
@@ -11,7 +11,7 @@ const signToken = (id) => {
 }
 const createSendToken = (userDoc, statusCode, res) => {
     const token = signToken(userDoc._id);
-    const userDocpassword = undefined;
+    userDoc.password = undefined;
     res.status(statusCode).json({
         status: 'success',
         token,
@@ -23,7 +23,7 @@ const createSendToken = (userDoc, statusCode, res) => {
 
 exports.signup = async (req, res) => {
     try {
-        const emailcheck = await user.findOne({email: req.body.email});
+        const emailcheck = await User.findOne({email: req.body.email});
         if(emailcheck) {
             return res.status (409).json({message: 'Email already exists'});
         }
@@ -33,8 +33,9 @@ exports.signup = async (req, res) => {
         if (req.body.password !== req.body.passwordConfirm) {
             return res.status(400).json({message: 'Password and confirm password do not match'});
         }
-        const newUser = await user.create({
-            fullname: req.body.name,
+       
+        const newUser = await User.create({
+            fullName: req.body.fullName,
             email: req.body.email,
             phonenumber: req.body.phonenumber,
             password: req.body.password,
@@ -58,9 +59,9 @@ exports.login = async (req, res) => {
             return res.status(404).json({message: 'user not found'});
         }
 
-        if(!user||!(await user.checkPassword(password, user.password))) {
-            return res.status(401).json({message: 'Incorrect email or password'});
-        }
+       if(!(await bcrypt.compare(password, user.password))) {
+                   return res.status(401).json({message: 'Incorrect email or password'});
+               } 
 
         createSendToken(user, 200, res);
     } catch (err) {
@@ -90,7 +91,7 @@ exports.protect = async (req, res, next) => {
             }
         }
 
-        const currentUser = await user.findById(decoded.id);
+        const currentUser = await User.findById(decoded.id);
         if(!currentUser) {
             return res.status(401).json({message: 'The user belonging to this token does no longer exist'});
         }
@@ -110,11 +111,11 @@ exports.protect = async (req, res, next) => {
 
 exports.getProfile = async (req, res) => {
     try{
-        const user = await User.findById(req.user.id)
+        const User = await User.findById(req.user.id)
         .select('-password')
         .populate('library', 'email');
 
-        if(!user) {
+        if(!User) {
             return res.status(404).json({message: 'User not found'});
         }
         res.status(200).json({message: 'User profile retrieved successfully', user});
@@ -124,3 +125,33 @@ exports.getProfile = async (req, res) => {
     }
 };
 
+exports.starthebook = async (req, res) => {
+    try {
+        const User = await User.findById(req.user.id)
+        if(!User){
+            return res.status(404).json ({
+                message:"User not found"
+            });
+        }
+
+        const Book = await Book.findById(req.params.id);
+        if(!Book){
+            return res.status(404).json({ message: 'Book not found' });
+        }
+        const alreadyStarred = User.starredbook.filter(
+            (id)=>id.tostring() === Book._id.tostring()
+        );
+        if(alreadyStarred){
+            User.starredbook = User.starredbook.filter(
+                (id)=>id.tostring() !== Book._id.tostring()
+            );
+        }else {
+            User.starredbook.push(Book._id);
+        }
+        await User.save();
+        
+
+    } catch (err) {
+        res.status(500).json({ message: 'error starring the book' });
+    }
+};

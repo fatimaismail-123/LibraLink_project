@@ -1,5 +1,7 @@
 const Book = require('../models/bookSchema');
 const Library = require('../models/librarySchema');
+const bcrypt = require ('bcrypt');
+const JWT = require ('jsonwebtoken');
 
 exports.addBook = async (req, res) => {
     try {
@@ -8,8 +10,7 @@ exports.addBook = async (req, res) => {
             authorname,
             ISBN,
             summary,
-            category,
-            coverimage
+              category,
         } = req.body;
 
         if (!title || !ISBN || !category) {
@@ -30,11 +31,11 @@ exports.addBook = async (req, res) => {
             ISBN,
             summary,
             category,
-            coverimage,
-            library: req.library._id
+            coverimage:req.body.coverimage,
+            libraryid: req.library._id
         });
 
-        return res.status(200).json({
+        return res.status(201).json({
             message: "book added successfully!",
             book: newBook
         });
@@ -179,3 +180,5 @@ exports.getBook = async (req, res) => {
         });
     }
 };
+
+

@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
-const bycrypt = require('bcrypt');
+const bcrypt = require('bcrypt');
+const validator = require('validator');
+const jwt = require('jsonwebtoken');
 
 const librarySchema = new mongoose.Schema({
     name:{
@@ -71,6 +73,7 @@ librarySchema.methods.changedPasswordAfter = function(JWTTimestamp){
     }
     return false;
 };
+
 
 const Library = mongoose.model('Library', librarySchema);
 module.exports = Library;

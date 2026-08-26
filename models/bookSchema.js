@@ -7,12 +7,12 @@ const bookSchema = new mongoose.Schema({
     libraryid:[{
         type: Schema.Types.ObjectId,
         ref: 'Library',
-        requierd:true,
+        required:true,
     }],
 
     title:{
         type:String,
-        requierd:true,
+        required:true,
         trim:true,
     },
 
@@ -22,7 +22,7 @@ const bookSchema = new mongoose.Schema({
 
 ISBN:{
     type: String,
-    requierd:[true, "ISBN is requierd"],
+    required:[true, "ISBN is required"],
 },
 
 summary:{
@@ -42,7 +42,7 @@ category:{
           "Social Sciences",
           "Language",
           "Kids"],
-    requierd:true,
+    required:true,
 },
 coverimage:{
     type:String,

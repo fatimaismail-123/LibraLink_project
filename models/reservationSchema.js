@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
+const bcrypt = require ('bcrypt');
 
 const reservationSchema = new mongoose.Schema({
     user_id:{
@@ -30,13 +31,10 @@ const reservationSchema = new mongoose.Schema({
     },
     pickupdate:{
     type: Date,
-    default:"",
-    required:true,
-   },
+ },
+
    duedate:{
     type: Date,
-    default:"",
-    requierd : true,
    },
 
 

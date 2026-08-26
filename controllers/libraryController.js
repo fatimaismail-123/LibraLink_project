@@ -1,4 +1,4 @@
-const library = require('../models/librarySchema');
+const Library = require('../models/librarySchema');
 const validator = require('validator');
 const jwt = require('jsonwebtoken');
 const {promisify} = require('util');
@@ -22,9 +22,9 @@ const createSendToken = (libraryDoc, statusCode, res) => {
 
 
 
-exports.singuplibrary = async (req, res) => {
+exports.singupLibrary = async (req, res) => {
     try{
-        const emailcheck = await library.findOne({email: req.body.email});
+        const emailcheck = await Library.findOne({email: req.body.email});
         if(emailcheck) {
             return res.status (409).json({message: 'Email already exists'});
         }
@@ -34,10 +34,12 @@ exports.singuplibrary = async (req, res) => {
         if (req.body.password !== req.body.passwordConfirm) {
             return res.status(400).json({message: 'Password and confirm password do not match'});
         }
-        const newLibrary = await library.create({
+
+        const newLibrary = await Library.create({
             name: req.body.name,
             email: req.body.email,
             phonenumber: req.body.phonenumber,
+            location:req.body.location,
             password: req.body.password,
             role:'library',
         });
@@ -49,10 +51,10 @@ exports.singuplibrary = async (req, res) => {
     }
 }
 
-exports.loginlibrary = async (req, res) => {
+exports.loginLibrary = async (req, res) => {
     try{
         const {email, password} = req.body;
-        const library = await library.findOne({email: email});
+        const library = await Library.findOne({email: email});
 
         if(!library) {
             return res.status(404).json({message: 'library not found'});
@@ -76,22 +78,13 @@ exports.protectlibrary = async (req, res, next) => {
         if(!token) {
             return res.status(401).json({message: 'You are not logged in! Please log in to get access'});
         }
-        let decoded;
-        try {
-            decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
-        }catch(err) {
-            if(err.name === 'TokenExpiredError') {
-                return res.status(401).json({message: 'Token has expired. Please log in again'});
-            }
-            else if(err.name === 'JsonWebTokenError') {
-                return res.status(401).json({message: 'Invalid token.'});
-            }
-        }
-        const currentLibrary = await library.findById(decoded.id);
+        const decoded =await promisify(jwt.verify)(token,process.env.JWT_SECRET);
+        const currentLibrary = await Library.findById(decoded.id);
+
         if(!currentLibrary) {
             return res.status(401).json({message: 'The library belonging to this token does no longer exist'});
         }
-        if(currentLibrary.changedPasswordAfter(decoded.iat)) {
+        if(currentLibrary.changedPasswordAfter && currentLibrary.changedPasswordAfter(decoded.iat)) {
             return res.status(401).json({message: ' Please log in again'});
         }
         req.library = currentLibrary;

@@ -1,61 +1,41 @@
-const reservation = require ('../models/reservationSchema');
+const Reservation = require ('../models/reservationSchema');
+const Book = require('../models/bookSchema');
+const Workshop = require ('../models/workshopSchema');
 
-
-exports.createReservation = async (req,rea) => {
+exports.createReservation = async (req,res) => {
    try{
-    const user_id = req.user._id;
     const { itemtype, itemId, pickupdate } = req.body;
  
     if (!["Book", "Workshop"].includes(itemtype)) {
-      return res
-        .status(400)
-        .json({ message: "itemtype must be 'Book' or 'Workshop'" });
+      return res.status(400).json({ 
+      message: "itemtype must be 'Book' or 'Workshop'" });
     }
-    
-    const item = await getItem(itemtype, itemID);
-    if (!item) {
+    let item;
+    if (itemtype==="book"){
+      item = await Book.findById(itemId);
+
+    }else if (itemtype==="workshop"){
+      item = await Workshop.findById(itemId);
+    }
+    if (!itemId) {
       return res.status(404).json
       ({ message: `${itemtype} not found` });
     }
  
-    const existingreservation = await Reservation.findOne({
-      user_id,
+    const Reservation = await Reservation.create({
+      user_id:req.user._id,
       itemtype,
-      itemID,
-      status: { $in: ["pending", "accepted"] },
-    });
-    if (existingreservation) {
-      return res.status(409).json
-      ({ message: "You already have an active reservation for this item" });
-    }
- 
-    const reservation = await Reservation.create({
-      user_id,
-      itemtype,
-      itemID,
+      itemId,
       pickupdate: itemtype === "Book" ? pickupdate : undefined,
-    });
- 
-    const user = await User.findById(user_id).select("fullname");
-    await Notification.create({
-      recipient_type: "library",
-      recipient_id: item.library_id,
-      recipient_type_model: "Library",
-      type: "reservation_made",
-      message:
-        item_type === "Book"
-          ? `${user?.fullname || "A user"} just reserved "${item.name}"`
-          : `${user?.fullname || "A user"} just reserved a spot in "${item.name}"`,
-      itemtype,
-      itemID,
-      related_reservation_id: reservation._id,
+      duedate:req.body.duedate,
+      status:"pending"
     });
  
     return res.status(201).json
     ({message:"you made a reservation"});
   } catch (err) {
-    console.error("createReservation error:", err);
-    return res.status(500).json({ message: "Server error creating reservation" });
+    return res.status(400).json({
+     message: "Server error creating reservation" });
   }
 };
 
@@ -98,11 +78,6 @@ exports.getLibraryReservations = async (req, res) => {
       ],
     };
     if (req.query.status) filter.status = req.query.status;
- 
-    const reservations = await Reservation.find(filter)
-      .sort({ createdAt: -1 })
-      .populate("itemID")
-      .populate("user_id", "full_name email phone_number profile_photo");
  
     return res.status(200).json
     ({message:"reservation has been made"});
